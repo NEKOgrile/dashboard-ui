@@ -1,0 +1,513 @@
+<div class="dashboard">
+<header class="dash-header">
+  <div class="brand">
+    <h1>Tableau de bord Compteurs</h1>
+    <p class="subtitle">Suivi global des fiches et de leur traitement</p>
+  </div>
+<div class="header-actions">
+  <button
+    class="btn btn-secondary"
+    routerLink="/reporting"
+  >
+    📊 Rapport hebdomadaire
+  </button>
+</div>
+  <div class="header-actions">
+    <button
+      class="btn btn-secondary"
+      [class.active]="excludeAutre"
+      (click)="toggleExcludeAutre()"
+    >
+      {{ excludeAutre ? 'Inclure AUTRE' : 'Exclure AUTRE' }}
+    </button>
+
+    <button class="btn btn-danger" (click)="logout()">Déconnexion</button>
+  </div>
+</header>
+
+
+  <main class="dash-main">
+
+    <!-- ALERTES -->
+    <p *ngIf="loading" class="alert alert-info">Chargement des données…</p>
+    <p *ngIf="errorMsg" class="alert alert-error">{{ errorMsg }}</p>
+
+    <!-- ================= VUE GLOBALE ================= -->
+    <section *ngIf="statsGlobales" class="panel">
+      <div class="panel-header">
+        <h2>Vue globale</h2>
+        <span class="panel-caption">Dernier état connu de l’ensemble des fiches</span>
+      </div>
+
+      <div class="stats-grid">
+        <!-- EN COURS -->
+        <article class="card stat-card">
+          <div class="stat-label">En cours</div>
+          <div class="stat-value">{{ statsGlobales.en_cours }}</div>
+
+          <div class="chips">
+            <span class="chip tag-KAPIA" (click)="openDetails('global','en_cours','KAPIA')">
+              KAPIA {{ getTagCounts(uniquesGlobal,'en_cours')['KAPIA'] }}
+            </span>
+            <span class="chip tag-CAAS" (click)="openDetails('global','en_cours','CAAS')">
+              CAAS {{ getTagCounts(uniquesGlobal,'en_cours')['CAAS'] }}
+            </span>
+            <span class="chip tag-SSG" (click)="openDetails('global','en_cours','SSG')">
+              SSG {{ getTagCounts(uniquesGlobal,'en_cours')['SSG'] }}
+            </span>
+            <span class="chip tag-autre" (click)="openDetails('global','en_cours','autre')">
+              Autre {{ getTagCounts(uniquesGlobal,'en_cours')['autre'] }}
+            </span>
+          </div>
+        </article>
+
+        <!-- TERMINEES -->
+        <article class="card stat-card">
+          <div class="stat-label">Terminées</div>
+          <div class="stat-value">{{ statsGlobales.terminees }}</div>
+
+          <div class="chips">
+            <span class="chip tag-KAPIA" (click)="openDetails('global','terminees','KAPIA')">
+              KAPIA {{ getTagCounts(uniquesGlobal,'terminees')['KAPIA'] }}
+            </span>
+            <span class="chip tag-CAAS" (click)="openDetails('global','terminees','CAAS')">
+              CAAS {{ getTagCounts(uniquesGlobal,'terminees')['CAAS'] }}
+            </span>
+            <span class="chip tag-SSG" (click)="openDetails('global','terminees','SSG')">
+              SSG {{ getTagCounts(uniquesGlobal,'terminees')['SSG'] }}
+            </span>
+            <span class="chip tag-autre" (click)="openDetails('global','terminees','autre')">
+              Autre {{ getTagCounts(uniquesGlobal,'terminees')['autre'] }}
+            </span>
+          </div>
+        </article>
+
+        <!-- TOTAL -->
+        <article class="card stat-card">
+          <div class="stat-label">Total</div>
+          <div class="stat-value">{{ statsGlobales.total }}</div>
+
+          <div class="chips">
+            <span class="chip tag-KAPIA" (click)="openDetails('global','total','KAPIA')">
+              KAPIA {{ getTagCounts(uniquesGlobal,'total')['KAPIA'] }}
+            </span>
+            <span class="chip tag-CAAS" (click)="openDetails('global','total','CAAS')">
+              CAAS {{ getTagCounts(uniquesGlobal,'total')['CAAS'] }}
+            </span>
+            <span class="chip tag-SSG" (click)="openDetails('global','total','SSG')">
+              SSG {{ getTagCounts(uniquesGlobal,'total')['SSG'] }}
+            </span>
+            <span class="chip tag-autre" (click)="openDetails('global','total','autre')">
+              Autre {{ getTagCounts(uniquesGlobal,'total')['autre'] }}
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <!-- ✅ CHARTS - Vue globale (SOUS LES CHIFFRES) -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Répartition par TAG • En cours</h3>
+          <ngx-charts-pie-chart
+            [results]="globalPieEnCours"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('global','en_cours',$event)">
+          </ngx-charts-pie-chart>
+          <p class="chart-caption">Cliquer sur une part ouvre le détail filtré.</p>
+        </div>
+
+        <div class="chart-card">
+          <h3>Répartition par TAG • Terminées</h3>
+          <ngx-charts-pie-chart
+            [results]="globalPieTerminees"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('global','terminees',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+
+        <div class="chart-card">
+          <h3>Répartition par TAG • Total</h3>
+          <ngx-charts-pie-chart
+            [results]="globalPieTotal"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('global','total',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AFFECTATIONS PAR GROUPE (SEMAINE) ================= -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Affectations</h2>
+        <span class="panel-caption">Répartition des affectations (groupe / équipe)</span>
+        <div class="timeframe-controls">
+          <button class="btn" [ngClass]="{'active': affectationTimeframe==='annee'}" (click)="onAffectationTimeframeChange('annee')">Année</button>
+          <button class="btn" [ngClass]="{'active': affectationTimeframe==='mois'}" (click)="onAffectationTimeframeChange('mois')">Mois</button>
+          <button class="btn" [ngClass]="{'active': affectationTimeframe==='semaine'}" (click)="onAffectationTimeframeChange('semaine')">Semaine</button>
+          <button class="btn" [ngClass]="{'active': affectationTimeframe==='jour'}" (click)="onAffectationTimeframeChange('jour')">Jour</button>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card wide-affectation" #affectationChartContainer>
+          <ngx-charts-bar-vertical
+            [results]="affectationSeries"
+            [view]="affectationView"
+            [legend]="false"
+            [xAxis]="true"
+            [yAxis]="true"
+            [showXAxisLabel]="true"
+            [showYAxisLabel]="true"
+            xAxisLabel="Groupe"
+            yAxisLabel="Nombre">
+          </ngx-charts-bar-vertical>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYTICS: EVOLUTION MENSUELLE + PRIORITES ================= -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Évolution mensuelle</h2>
+        <span class="panel-caption">Nombre de fiches par mois (comparaison d'années)</span>
+      </div>
+
+      <div class="charts-row analytics">
+        <div class="chart-card wide">
+          <ngx-charts-line-chart
+            [results]="monthlySeries"
+            [view]="viewLine"
+            [legend]="true"
+            [xAxis]="true"
+            [yAxis]="true"
+            [showXAxisLabel]="true"
+            [showYAxisLabel]="true"
+            xAxisLabel="Mois"
+            yAxisLabel="Nombre"
+            [autoScale]="true">
+          </ngx-charts-line-chart>
+        </div>
+
+        <!-- Priorités moved to its own panel (weekly counts) -->
+      </div>
+    </section>
+
+    <!-- ================= PRIORITES (SEMAINE) - NOUVELLE CARTE ================= -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Priorités (P1..P4)</h2>
+        <span class="panel-caption">Répartition des priorités par groupe</span>
+        <div class="timeframe-controls">
+          <button class="btn" [ngClass]="{'active': priorityTimeframe==='annee'}" (click)="onPriorityTimeframeChange('annee')">Année</button>
+          <button class="btn" [ngClass]="{'active': priorityTimeframe==='mois'}" (click)="onPriorityTimeframeChange('mois')">Mois</button>
+          <button class="btn" [ngClass]="{'active': priorityTimeframe==='semaine'}" (click)="onPriorityTimeframeChange('semaine')">Semaine</button>
+          <button class="btn" [ngClass]="{'active': priorityTimeframe==='jour'}" (click)="onPriorityTimeframeChange('jour')">Jour</button>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card wide-priority" #priorityChartContainer>
+          <ngx-charts-bar-vertical-2d
+            [results]="priorityByGroupSeries"
+            [view]="priorityView"
+            [legend]="true"
+            [xAxis]="true"
+            [yAxis]="true"
+            [showXAxisLabel]="true"
+            [showYAxisLabel]="true"
+            xAxisLabel="Priorité"
+            yAxisLabel="Nombre">
+          </ngx-charts-bar-vertical-2d>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7 DERNIERS JOURS ================= -->
+    <section *ngIf="statsSemaine" class="panel">
+      <div class="panel-header">
+        <h2>7 derniers jours</h2>
+        <span class="panel-caption">Évolution récente</span>
+      </div>
+
+      <div class="stats-grid small-grid">
+        <article class="card stat-card">
+          <div class="stat-label">En cours</div>
+          <div class="stat-value">{{ statsSemaine.en_cours }}</div>
+
+          <div class="chips">
+            <span class="chip tag-KAPIA" (click)="openDetails('semaine','en_cours','KAPIA')">
+              KAPIA {{ getTagCounts(uniquesSemaine,'en_cours')['KAPIA'] }}
+            </span>
+            <span class="chip tag-CAAS" (click)="openDetails('semaine','en_cours','CAAS')">
+              CAAS {{ getTagCounts(uniquesSemaine,'en_cours')['CAAS'] }}
+            </span>
+            <span class="chip tag-SSG" (click)="openDetails('semaine','en_cours','SSG')">
+              SSG {{ getTagCounts(uniquesSemaine,'en_cours')['SSG'] }}
+            </span>
+            <span class="chip tag-autre" (click)="openDetails('semaine','en_cours','autre')">
+              Autre {{ getTagCounts(uniquesSemaine,'en_cours')['autre'] }}
+            </span>
+          </div>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-label">Terminées</div>
+          <div class="stat-value">{{ statsSemaine.terminees }}</div>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-label">Total</div>
+          <div class="stat-value">{{ statsSemaine.total }}</div>
+        </article>
+      </div>
+
+      <!-- ✅ CHARTS - Semaine (SOUS LES CHIFFRES) -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Répartition par TAG • En cours</h3>
+          <ngx-charts-pie-chart
+            [results]="semainePieEnCours"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('semaine','en_cours',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+
+        <div class="chart-card">
+          <h3>Répartition par TAG • Terminées</h3>
+          <ngx-charts-pie-chart
+            [results]="semainePieTerminees"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('semaine','terminees',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+
+        <div class="chart-card">
+          <h3>Répartition par TAG • Total</h3>
+          <ngx-charts-pie-chart
+            [results]="semainePieTotal"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('semaine','total',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FILTRE PAR PERIODE ================= -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Statistiques par période</h2>
+        <span class="panel-caption">Plage personnalisée</span>
+      </div>
+
+      <div class="date-row">
+        <div class="field">
+          <label>Du</label>
+          <input type="date" [(ngModel)]="dateDebut">
+        </div>
+
+        <div class="field">
+          <label>Au</label>
+          <input type="date" [(ngModel)]="dateFin">
+        </div>
+
+        <button class="btn btn-primary" (click)="appliquerFiltreDates()">Appliquer</button>
+      </div>
+
+      <div *ngIf="statsRange" class="stats-grid small-grid range-grid">
+        <article class="card stat-card">
+          <div class="stat-label">En cours</div>
+          <div class="stat-value">{{ statsRange.en_cours }}</div>
+
+          <div class="chips">
+            <span class="chip tag-KAPIA" (click)="openDetails('range','en_cours','KAPIA')">
+              KAPIA {{ getTagCounts(uniquesRange,'en_cours')['KAPIA'] }}
+            </span>
+            <span class="chip tag-CAAS" (click)="openDetails('range','en_cours','CAAS')">
+              CAAS {{ getTagCounts(uniquesRange,'en_cours')['CAAS'] }}
+            </span>
+            <span class="chip tag-SSG" (click)="openDetails('range','en_cours','SSG')">
+              SSG {{ getTagCounts(uniquesRange,'en_cours')['SSG'] }}
+            </span>
+            <span class="chip tag-autre" (click)="openDetails('range','en_cours','autre')">
+              Autre {{ getTagCounts(uniquesRange,'en_cours')['autre'] }}
+            </span>
+          </div>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-label">Terminées</div>
+          <div class="stat-value">{{ statsRange.terminees }}</div>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-label">Total</div>
+          <div class="stat-value">{{ statsRange.total }}</div>
+        </article>
+      </div>
+
+      <!-- ✅ CHARTS - Range (SOUS LES CHIFFRES) -->
+      <div class="charts-row" *ngIf="statsRange">
+        <div class="chart-card">
+          <h3>Répartition par TAG • En cours</h3>
+          <ngx-charts-pie-chart
+            [results]="rangePieEnCours"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('range','en_cours',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+
+        <div class="chart-card">
+          <h3>Répartition par TAG • Terminées</h3>
+          <ngx-charts-pie-chart
+            [results]="rangePieTerminees"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('range','terminees',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+
+        <div class="chart-card">
+          <h3>Répartition par TAG • Total</h3>
+          <ngx-charts-pie-chart
+            [results]="rangePieTotal"
+            [view]="viewPie"
+            [legend]="showLegend"
+            [labels]="showLabels"
+            [doughnut]="doughnut"
+            [gradient]="gradient"
+            [animations]="animations"
+            (select)="onPieSelect('range','total',$event)">
+          </ngx-charts-pie-chart>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✅ TABLEAU DES FICHES UNIQUES -->
+    <section class="panel" *ngIf="fiches && fiches.length">
+      <div class="panel-header">
+        <h2>Dernière version de chaque fiche</h2>
+        <span class="panel-caption">Une ligne par fiche (data /compteurs/uniques)</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Num fiche</th>
+              <th>Tag</th>
+              <th>Début</th>
+              <th>Fin</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let f of fiches">
+              <td class="mono">{{ f.num_fiche }}</td>
+              <td>
+                <span class="tag" [ngClass]="'tag-' + getTagValue(f)">
+                  {{ getTagValue(f) }}
+                </span>
+              </td>
+              <td>{{ f.tsDebut | date:'short' }}</td>
+              <td>{{ f.tsFin ? (f.tsFin | date:'short') : 'En cours' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ✅ MODAL DETAILS -->
+  <div class="modal-backdrop" *ngIf="isModalOpen" (click)="closeModal()"></div>
+
+  <div class="modal" *ngIf="isModalOpen" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">{{ modalTitle }}</div>
+        <button class="icon-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta">
+          <span>{{ modalRows.length }} fiche(s)</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th (click)="toggleSort('num_fiche')">Num fiche</th>
+                <th (click)="toggleSort('tag')">Tag</th>
+                <th (click)="toggleSort('tsDebut')">Début</th>
+                <th (click)="toggleSort('tsFin')">Fin</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let r of modalRows">
+                <td class="mono">{{ r.num_fiche }}</td>
+                <td>
+                  <span class="tag" [ngClass]="'tag-' + getTagValue(r)">
+                    {{ getTagValue(r) }}
+                  </span>
+                </td>
+                <td>{{ r.tsDebut | date:'short' }}</td>
+                <td>{{ r.tsFin ? (r.tsFin | date:'short') : 'En cours' }}</td>
+              </tr>
+
+              <tr *ngIf="!modalRows.length">
+                <td colspan="4" style="padding:12px;">Aucune fiche pour ce filtre.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-primary" (click)="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+</div>

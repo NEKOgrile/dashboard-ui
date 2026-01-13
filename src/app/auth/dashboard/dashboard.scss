@@ -1,0 +1,467 @@
+/* Layout global */
+.dashboard {
+  min-height: 100vh;
+  background: #f3f5fb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1f2933;
+}
+
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  .brand {
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+  }
+}
+
+.dash-main {
+  /* Use the full white content area so charts / tables can expand */
+  max-width: none;
+  width: calc(100% - 32px);
+  margin: 24px auto 40px;
+  padding: 0 16px;
+}
+
+/* Boutons */
+.btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+
+  &:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+.btn-danger {
+  background: #e53e3e;
+  color: #fff;
+
+  &:hover {
+    background: #c53030;
+  }
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+
+  &:hover {
+    background: #1d4ed8;
+  }
+}
+
+/* Alerts */
+.alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+.alert-info {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.alert-error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Panels */
+.panel {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 18px 20px 22px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  margin-bottom: 24px;
+}
+
+.panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .panel-caption {
+    font-size: 0.85rem;
+    color: #6b7280;
+  }
+}
+
+/* Stats cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.small-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.card {
+  background: #ffffff;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Filtre par dates */
+.date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+
+    label {
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: #4b5563;
+    }
+
+    input[type='date'] {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+.range-grid {
+  margin-top: 12px;
+}
+
+/* Tableau */
+.table-wrapper {
+  /* Let the wrapper expand horizontally so the surrounding panel grows with wide tables */
+  overflow-x: visible;
+  margin-top: 8px;
+}
+
+table {
+  width: auto; /* size to content */
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+thead {
+  background: #f3f4f6;
+
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    color: #4b5563;
+    cursor: pointer;
+    user-select: none;
+  }
+}
+
+tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.mono {
+  font-family: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.85rem;
+}
+
+/* Tags (dans tableau) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tag-KAPIA { background: #eef2ff; color: #4338ca; }
+.tag-CAAS  { background: #ecfeff; color: #0e7490; }
+.tag-SSG   { background: #ecfdf3; color: #166534; }
+.tag-autre { background: #f3f4f6; color: #4b5563; }
+
+/* Chips (drill-down) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chip {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  }
+}
+
+/* ✅ Charts */
+.charts-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.chart-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 14px 16px;
+  position: relative;
+  height: auto;
+  overflow: visible;
+  flex: 1 1 300px;
+  min-width: 260px;
+}
+
+.chart-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Analytics specific layout: large left chart + side charts */
+.charts-row.analytics {
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+}
+
+.chart-card.wide {
+  flex: 2 1 600px;
+  min-width: 480px;
+  height: auto;
+}
+
+.chart-card ngx-charts-line-chart,
+.chart-card ngx-charts-bar-vertical,
+.chart-card ngx-charts-pie-chart,
+.chart-card ngx-charts-bar-vertical-2d {
+  display: block;
+  width: 100%;
+}
+
+/* Ensure ngx-charts internal content has space and legend doesn't overlap */
+.chart-card .legend-wrap {
+  z-index: 1;
+}
+
+.chart-caption {
+  margin: 8px 0 0 0;
+  font-size: 12px;
+  opacity: .75;
+}
+
+/* Timeframe controls (buttons) */
+.timeframe-controls {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.timeframe-controls .btn {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+}
+
+.timeframe-controls .btn.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+/* Make chart-cards for these panels taller so legend doesn't overflow */
+.panel .chart-card {
+  height: auto;
+  max-width: 100%;
+}
+
+.panel .chart-card.wide-priority,
+.panel .chart-card.wide-affectation {
+  height: auto;
+  flex: 2 1 700px;
+  min-width: 520px;
+}
+
+/* If inner content is larger, allow the card to expand instead of forcing internal scroll */
+.panel .chart-card {
+  overflow: visible;
+}
+
+/* ngx-charts content should respect container */
+.panel .chart-card ngx-charts-bar-vertical-2d,
+.panel .chart-card ngx-charts-bar-vertical {
+  display: block;
+  width: 100% !important;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 50;
+}
+
+.modal {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: 10%;
+  transform: translateX(-50%);
+  width: min(1000px, calc(100vw - 24px));
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.25);
+  overflow: hidden;
+}
+
+.modal-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 6px 10px;
+}
+
+.modal-body {
+  padding: 12px 16px 18px;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.modal-meta {
+  margin-bottom: 10px;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.modal-foot {
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .stats-grid,
+  .small-grid,
+  .charts-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .stats-grid,
+  .small-grid,
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dash-main {
+    padding: 0 12px;
+  }
+}

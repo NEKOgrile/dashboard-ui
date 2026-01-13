@@ -1,0 +1,207 @@
+<div class="reporting">
+
+  <h1>📊 Suivi du stock OPEN – Rapport</h1>
+
+  <!-- ================= FILTRE TEMPOREL ================= -->
+  <section class="block">
+    <div class="time-filter">
+
+      <div class="quick-filters">
+        <button
+          [class.active]="timeFilter === 'jour'"
+          (click)="setTimeFilter('jour')">
+          Jour
+        </button>
+
+        <button
+          [class.active]="timeFilter === 'semaine'"
+          (click)="setTimeFilter('semaine')">
+          Semaine
+        </button>
+
+        <button
+          [class.active]="timeFilter === 'mois'"
+          (click)="setTimeFilter('mois')">
+          Mois
+        </button>
+
+        <button
+          [class.active]="timeFilter === 'annee'"
+          (click)="setTimeFilter('annee')">
+          Année
+        </button>
+      </div>
+
+      <div class="custom-range">
+        <label>Du</label>
+        <input type="date" [(ngModel)]="dateDebut">
+
+        <label>Au</label>
+        <input type="date" [(ngModel)]="dateFin">
+
+        <button class="apply-btn" (click)="applyCustomRange()">
+          Appliquer
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PRIORITÉS (séparées par scope) -->
+  <section class="block">
+    <h2>Répartition des priorités en fonction des stocks</h2>
+
+    <div class="grid four">
+      <div class="card" *ngFor="let s of scopes">
+        <h3>{{ s }}</h3>
+
+        <ngx-charts-bar-vertical-stacked
+          [results]="stackedPrioritiesByScope[s]"
+          [view]="barView"
+          [scheme]="colorScheme"
+          [xAxis]="true"
+          [yAxis]="true"
+          [legend]="false"
+          [animations]="true"
+          (select)="onPrioritySelect($event, s)">
+        </ngx-charts-bar-vertical-stacked>
+        <div class="legend-box small" *ngIf="stackedPrioritiesLegend[s]?.length">
+          <ul>
+            <li *ngFor="let l of stackedPrioritiesLegend[s]">
+              <span class="dot" [style.background]="l.color"></span>
+              {{ l.label }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIORITÉS -->
+  <section class="block">
+    <h2>Répartition des priorités</h2>
+
+    <div class="grid">
+      <div class="card" *ngFor="let t of teams">
+        <h3>{{ t }}</h3>
+
+        <div class="row">
+          <div class="donut-wrapper">
+            <ngx-charts-pie-chart
+              [results]="prioritiesByTeam[t]"
+              [view]="pieView"
+              [scheme]="colorScheme"
+              [doughnut]="true"
+              [labels]="false"
+              [animations]="true"
+              (select)="onPieSelect($event, t, 'priority')">
+            </ngx-charts-pie-chart>
+
+            <div class="donut-center">
+              {{ totalByTeam[t] }}
+            </div>
+          </div>
+
+          <div class="legend-box">
+            <ul>
+              <li *ngFor="let l of priorityLegend[t]">
+                <span class="dot" [style.background]="l.color"></span>
+                {{ l.label }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTATS -->
+  <section class="block">
+    <!-- ================= ÉTATS / STOCKS ================= -->
+<section class="block">
+  <h2>Répartition des états en fonction des stocks</h2>
+
+  <ngx-charts-bar-vertical-stacked
+    [results]="stackedStates"
+    [view]="barView"
+    [scheme]="stateScheme"
+    [xAxis]="true"
+    [yAxis]="true"
+    [legend]="true"
+    [animations]="true">
+  </ngx-charts-bar-vertical-stacked>
+</section>
+
+    <h2>Répartition des états</h2>
+
+    <div class="grid">
+      <div class="card" *ngFor="let t of teams">
+        <h3>{{ t }}</h3>
+
+        <div class="row">
+          <ngx-charts-pie-chart
+            [results]="statesByTeam[t]"
+            [view]="pieView"
+            [scheme]="stateScheme"
+            [labels]="false"
+            [animations]="true">
+          </ngx-charts-pie-chart>
+
+          <div class="legend-box">
+            <ul>
+              <li *ngFor="let l of stateLegend[t]">
+                <span class="dot" [style.background]="l.color"></span>
+                {{ l.label }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- ================= ÉVOLUTION STOCK ================= -->
+<section class="block">
+  <h2>Évolution du stock actif par équipe au fil du temps</h2>
+
+  <ngx-charts-line-chart
+    [results]="stockEvolutionSeries"
+    [view]="barView"
+    [legend]="true"
+    [xAxis]="true"
+    [yAxis]="true"
+    [autoScale]="true"
+    [animations]="true">
+  </ngx-charts-line-chart>
+</section>
+
+<!-- Modal for details -->
+<div class="modal" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <span class="close" (click)="closeModal()">&times;</span>
+    <h3>{{ modalTitle }}</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Num Fiche</th>
+            <th>Priorité</th>
+            <th>État</th>
+            <th>Date Début</th>
+            <th>Équipe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of selectedItems">
+            <td>{{ item.num_fiche }}</td>
+            <td>{{ item.prio }}</td>
+            <td>{{ item.tsFin ? 'Terminé' : 'En cours' }}</td>
+            <td>{{ item.tsDebut ? (item.tsDebut | date:'short') : 'N/A' }}</td>
+            <td>{{ item.tag || 'N/A' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
